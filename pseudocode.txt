@@ -1,0 +1,72 @@
+Tic-Tac-Toe using Process Creation and Signal Mechanism
+
+Global Variables:
+    board[3][3] initialized to empty
+    child_pid
+    game_over flag
+
+Main Function:
+    Initialize random seed
+    Create empty board
+    Set up signal handlers for SIGUSR1 and SIGUSR2
+    Fork process
+    If child process:
+        Call Child_Logic()
+    If parent process:
+        Call Parent_Logic()
+
+Signal Handler(signal):
+    If signal is SIGUSR1:
+        Set global flag indicating Child wants to place X
+    If signal is SIGUSR2:
+        Set global flag indicating Child wants to place O
+
+Parent_Logic():
+    Loop until game_over:
+        // Parent's Move
+        Get current time in seconds
+        Determine symbol (X if even, O if odd)
+        Pick random empty spot (r / 3, r % 3)
+        Place symbol on board
+        Print board
+        Check for Win/Draw
+        If Win/Draw:
+            Send SIGUSR2 to Child (Game Over)
+            Print result
+            Exit
+
+        // Request Child's Move
+        Send SIGUSR1 to Child
+        Pause() (Wait for signal from Child)
+
+        // Process Child's Move
+        Determine Child's symbol based on received signal (SIGUSR1=X, SIGUSR2=O)
+        Pick random empty spot for Child
+        Place symbol on board
+        Print board
+        Check for Win/Draw
+        If Win/Draw:
+            Send SIGUSR2 to Child (Game Over)
+            Print result
+            Exit
+
+Child_Logic():
+    Loop:
+        Pause() (Wait for signal from Parent)
+        
+        // Received SIGUSR1 (Request for move)
+        Get current time in seconds
+        Determine symbol (X if even, O if odd)
+        If symbol is X:
+            Send SIGUSR1 to Parent
+        If symbol is O:
+            Send SIGUSR2 to Parent
+            
+        // Note: If SIGUSR2 is received (Game Over), the signal handler 
+        // or a check after pause should handle termination. 
+        // For simplicity in this logic, we assume a separate handler or check.
+
+Check_Win():
+    Check all rows, columns, and diagonals for 3 matching symbols.
+    If match found, return Winner.
+    If board full, return Draw.

@@ -1,0 +1,30 @@
+Test Cases for Tic-Tac-Toe
+
+Test Case 1: Normal Game Execution
+- Description: Run the program and observe the output until the game ends.
+- Expected Output:
+    - Parent and Child alternate moves.
+    - Board is displayed after each move.
+    - Game terminates with a "Winner declared!" or "Draw!" message.
+    - Child process exits gracefully.
+
+Test Case 2: Randomness of Moves
+- Description: Run the program multiple times.
+- Expected Output:
+    - The sequence of moves and the final board state should be different in each run.
+    - Symbols (X/O) should vary based on the time (though might be same if run in quick succession, sleep(1) helps).
+
+Test Case 3: Win Condition
+- Description: Observe a game where a line of 3 matching symbols is formed.
+- Expected Output:
+    - The game should detect the win immediately.
+    - Parent should print "Winner declared!".
+    - Parent should send SIGUSR2 to Child.
+    - Both processes terminate.
+
+Test Case 4: Draw Condition
+- Description: Observe a game where the board fills up without a winner.
+- Expected Output:
+    - The game should detect the draw.
+    - Parent should print "Draw!".
+    - Both processes terminate.
